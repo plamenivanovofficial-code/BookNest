@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}{{ listing.book.title }} · Заемане · BookNest{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'lending:listing_list' %}">← Всички обяви</a>
+<section class="detail-layout">
+  {% if listing.book.cover %}<img class="cover-large" src="{{ listing.book.cover.url }}" alt="Корица">{% else %}<div class="cover-large cover-placeholder"><span>{{ listing.book.title }}</span></div>{% endif %}
+  <div>
+    <p class="eyebrow">ОБЯВА <span class="badge badge-{{ listing.status }}">{{ listing.get_status_display }}</span></p>
+    <h1>{{ listing.book.title }}</h1>
+    <div class="meta-list"><span>Град: {{ listing.city }}</span><span>Състояние: {{ listing.get_condition_display }}</span><span>Собственик: {{ listing.owner.username }}</span><span>Публикувана: {{ listing.created_at|date:"d.m.Y" }}</span></div>
+    {% if listing.description %}<p>{{ listing.description|linebreaksbr }}</p>{% endif %}
+    <div class="actions">
+      <a class="btn btn-ghost" href="{% url 'catalog:book_detail' listing.book_id %}">За книгата</a>
+      {% if user == listing.owner or user.is_staff %}
+        <a class="btn btn-ghost" href="{% url 'lending:listing_update' listing.pk %}">Редактирай</a>
+        <a class="btn btn-ghost btn-danger-text" href="{% url 'lending:listing_delete' listing.pk %}">Изтрий</a>
+      {% elif listing.status == "available" %}
+        {% if user.is_authenticated %}<a class="btn" href="{% url 'lending:loan_request_create' listing.pk %}">Заяви книгата</a>{% else %}<a class="btn" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Влез, за да заявиш</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

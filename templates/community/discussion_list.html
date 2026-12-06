@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Дискусии · BookNest{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'community:club_detail' view.kwargs.club_pk %}">← Към клуба</a>
+<div class="page-title with-action">
+  <div><p class="eyebrow">ДИСКУСИИ</p><h1>Всички теми</h1></div>
+  {% if user.is_authenticated %}<a class="btn" href="{% url 'community:discussion_create' view.kwargs.club_pk %}">+ Нова тема</a>{% endif %}
+</div>
+{% for d in discussions %}
+<article class="review"><h3>{{ d.title }}</h3><p>{{ d.body|linebreaksbr }}</p><p class="muted small">{{ d.author.username }} · {{ d.created_at|date:"d.m.Y H:i" }}</p></article>
+{% empty %}<div class="empty-panel"><h3>Още няма дискусии.</h3></div>{% endfor %}
+{% endblock %}

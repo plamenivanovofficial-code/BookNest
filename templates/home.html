@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}BookNest · Начало{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">ТВОЯТА СЛЕДВАЩА ИСТОРИЯ ЗАПОЧВА ТУК</p>
+    <h1>Книгите са по-хубави, когато <em>се споделят.</em></h1>
+    <p class="lead">Откривай заглавия, заемай книги от читатели в твоя град и обсъждай прочетеното в читателски клубове.</p>
+    <div class="actions">
+      <a class="btn" href="{% url 'catalog:book_list' %}">Разгледай книгите</a>
+      {% if user.is_authenticated %}<a class="btn btn-ghost" href="{% url 'lending:listing_create' %}">Предложи книга за заемане</a>{% else %}<a class="btn btn-ghost" href="{% url 'accounts:register' %}">Присъедини се</a>{% endif %}
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="book book-one"></div><div class="book book-two"></div><div class="book book-three"></div><span class="art-caption">READ · SHARE · DISCOVER</span></div>
+</section>
+<section class="feature-grid">
+  <a class="feature" href="{% url 'catalog:book_list' %}"><span class="feature-num">01</span><h3>Каталог</h3><p class="muted">Търси по заглавие, автор или ISBN и филтрирай по жанр.</p></a>
+  <a class="feature" href="{% url 'lending:listing_list' %}"><span class="feature-num">02</span><h3>Заемане</h3><p class="muted">Виж кой предлага книги в твоя град и изпрати заявка.</p></a>
+  <a class="feature" href="{% url 'community:club_list' %}"><span class="feature-num">03</span><h3>Клубове</h3><p class="muted">Присъедини се към читателски клуб и започни дискусия.</p></a>
+</section>
+{% endblock %}

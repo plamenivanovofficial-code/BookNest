@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}{{ profile }} · BookNest{% endblock %}
+{% block content %}
+<section class="profile-head">
+  {% if profile.avatar %}<img class="avatar" src="{{ profile.avatar.url }}" alt="Аватар">{% else %}<div class="avatar avatar-initial">{{ profile|stringformat:"s"|first|upper }}</div>{% endif %}
+  <div>
+    <p class="eyebrow">ПРОФИЛ{% if profile.is_private %} · ЧАСТЕН{% endif %}</p>
+    <h1>{{ profile }}</h1>
+    <p class="muted">@{{ profile.user.username }}{% if profile.location %} · {{ profile.location }}{% endif %} · член от {{ profile.created_at|date:"F Y" }}</p>
+    {% if profile.bio %}<p>{{ profile.bio|linebreaksbr }}</p>{% endif %}
+    {% if profile.user == user %}<a class="btn btn-small" href="{% url 'accounts:profile_edit' profile.pk %}">Редактирай профила</a>{% endif %}
+  </div>
+</section>
+<section class="two-col">
+  <div>
+    <h2>Добавени книги</h2>
+    <ul class="plain-list">{% for book in profile.user.added_books.all %}<li><a href="{% url 'catalog:book_detail' book.pk %}">{{ book.title }}</a></li>{% empty %}<li class="muted">Още няма добавени книги.</li>{% endfor %}</ul>
+  </div>
+  <div>
+    <h2>Обяви за заемане</h2>
+    <ul class="plain-list">{% for listing in profile.user.listings.all %}<li><a href="{% url 'lending:listing_detail' listing.pk %}">{{ listing.book.title }}</a> <span class="badge badge-{{ listing.status }}">{{ listing.get_status_display }}</span></li>{% empty %}<li class="muted">Няма активни обяви.</li>{% endfor %}</ul>
+  </div>
+  <div>
+    <h2>Отзиви</h2>
+    <ul class="plain-list">{% for review in profile.user.book_reviews.all %}<li><a href="{% url 'catalog:book_detail' review.book_id %}">{{ review.book.title }}</a> — {{ review.rating }}/5</li>{% empty %}<li class="muted">Още няма отзиви.</li>{% endfor %}</ul>
+  </div>
+  <div>
+    <h2>Клубове</h2>
+    <ul class="plain-list">{% for club in profile.user.reading_clubs.all %}<li><a href="{% url 'community:club_detail' club.pk %}">{{ club.name }}</a></li>{% empty %}<li class="muted">Не членува в клубове.</li>{% endfor %}</ul>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Моите заявки · BookNest{% endblock %}
+{% block content %}
+<div class="page-title"><p class="eyebrow">ЗАЕМАНЕ</p><h1>Моите заявки</h1><p class="muted">Книги, които си поискал от други читатели.</p></div>
+<ul class="card-list">
+  {% for r in requests %}
+  <li class="row-card">
+    <div><a href="{% url 'lending:listing_detail' r.listing.pk %}"><strong>{{ r.listing.book.title }}</strong></a><br><span class="muted small">изпратена {{ r.requested_at|date:"d.m.Y" }}{% if r.due_date %} · върни до {{ r.due_date|date:"d.m.Y" }}{% endif %}</span></div>
+    <span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span>
+  </li>
+  {% empty %}<li class="empty-panel"><h3>Още не си заявявал книги.</h3><p><a class="text-link" href="{% url 'lending:listing_list' %}">Разгледай обявите →</a></p></li>{% endfor %}
+</ul>
+{% endblock %}

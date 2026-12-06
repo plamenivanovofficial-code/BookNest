@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ club.name }} · BookNest{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'community:club_list' %}">← Всички клубове</a>
+<section class="page-title with-action">
+  <div>
+    <p class="eyebrow">{% if club.is_private %}ЧАСТЕН КЛУБ{% else %}ОТВОРЕН КЛУБ{% endif %}</p>
+    <h1>{{ club.name }}</h1>
+    <p class="muted">Създаден от {{ club.created_by.username }} на {{ club.created_at|date:"d.m.Y" }}</p>
+  </div>
+  {% if user.is_authenticated and user != club.created_by %}
+  <form method="post" action="{% url 'community:club_membership' club.pk %}">{% csrf_token %}
+    <button class="btn{% if user in club.members.all %} btn-ghost{% endif %}" type="submit">{% if user in club.members.all %}Напусни клуба{% else %}Присъедини се{% endif %}</button>
+  </form>
+  {% endif %}
+</section>
+<p>{{ club.description|linebreaksbr }}</p>
+<section class="two-col wide-left">
+  <div>
+    <div class="section-head"><h2>Дискусии</h2>{% if user.is_authenticated and user in club.members.all %}<a class="btn btn-small" href="{% url 'community:discussion_create' club.pk %}">+ Нова тема</a>{% endif %}</div>
+    {% for d in club.discussions.all|slice:":5" %}
+    <article class="review"><strong>{{ d.title }}</strong><p>{{ d.body|truncatewords:40|linebreaksbr }}</p><p class="muted small">{{ d.author.username }} · {{ d.created_at|timesince }} назад</p></article>
+    {% empty %}<p class="muted">Още няма дискусии.</p>{% endfor %}
+    <a class="text-link" href="{% url 'community:discussion_list' club.pk %}">Всички дискусии →</a>
+  </div>
+  <aside>
+    <h2>Членове</h2>
+    <ul class="plain-list">{% for m in club.members.all %}<li>{% if m.profile %}<a href="{% url 'accounts:profile' m.profile.pk %}">{{ m.username }}</a>{% else %}{{ m.username }}{% endif %}{% if m == club.created_by %} <span class="badge">основател</span>{% endif %}</li>{% empty %}<li class="muted">Няма членове.</li>{% endfor %}</ul>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+<footer class="footer">
+  <div>
+    <a class="logo logo-small" href="{% url 'home' %}">BookNest<span>.</span></a>
+    <p class="muted">Място за читатели, които споделят книги.</p>
+  </div>
+  <nav class="footer-links">
+    <a href="{% url 'catalog:book_list' %}">Каталог</a>
+    <a href="{% url 'lending:listing_list' %}">Обяви за заемане</a>
+    <a href="{% url 'community:club_list' %}">Читателски клубове</a>
+    <a href="{% url 'api:book_list' %}">API</a>
+  </nav>
+  <p class="muted small">© {% now "Y" %} BookNest · Споделяй книги отговорно.</p>
+</footer>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Нов клуб · BookNest{% endblock %}
+{% block content %}
+<div class="form-panel">
+  <p class="eyebrow">ОБЩНОСТ</p>
+  <h1>{% if object %}Редактирай клуба{% else %}Създай читателски клуб{% endif %}</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form.html" %}
+    <div class="actions"><button class="btn" type="submit">Запази</button><a class="btn btn-ghost" href="{% url 'community:club_list' %}">Отказ</a></div>
+  </form>
+</div>
+{% endblock %}

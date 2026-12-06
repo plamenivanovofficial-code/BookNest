@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Заемане · BookNest{% endblock %}
+{% block content %}
+<div class="page-title with-action">
+  <div><p class="eyebrow">ЗАЕМАНЕ</p><h1>Книги, които чакат нов читател</h1><p class="muted">Свободни обяви от читатели в цялата страна.</p></div>
+  {% if user.is_authenticated %}<a class="btn" href="{% url 'lending:listing_create' %}">+ Нова обява</a>{% endif %}
+</div>
+<form class="filter-bar" method="get">
+  <input name="q" placeholder="Заглавие или описание…" value="{{ request.GET.q }}">
+  <input name="city" placeholder="Град" value="{{ request.GET.city }}">
+  <button class="btn" type="submit">Търси</button>
+</form>
+<ul class="card-list">
+  {% for listing in listings %}
+  <li class="row-card">
+    <div><a href="{% url 'lending:listing_detail' listing.pk %}"><strong>{{ listing.book.title }}</strong></a><br><span class="muted">{{ listing.city }} · {{ listing.get_condition_display }} · от {{ listing.owner.username }}</span></div>
+    <a class="btn btn-small" href="{% url 'lending:listing_detail' listing.pk %}">Детайли</a>
+  </li>
+  {% empty %}<li class="empty-panel"><h3>Няма свободни обяви.</h3><p>Опитай с друг град или търсене.</p></li>{% endfor %}
+</ul>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Нова дискусия · BookNest{% endblock %}
+{% block content %}
+<div class="form-panel">
+  <p class="eyebrow">{{ view.club.name|upper }}</p>
+  <h1>Нова тема</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form.html" %}
+    <div class="actions"><button class="btn" type="submit">Публикувай</button><a class="btn btn-ghost" href="{% url 'community:club_detail' view.club.pk %}">Отказ</a></div>
+  </form>
+</div>
+{% endblock %}

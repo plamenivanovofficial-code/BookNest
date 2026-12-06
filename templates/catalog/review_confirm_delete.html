@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Изтриване на отзив · BookNest{% endblock %}
+{% block content %}
+{% url 'catalog:book_detail' object.book_id as cancel_url %}
+{% include "partials/confirm_delete.html" with heading="Изтриване на отзив" cancel_url=cancel_url %}
+{% endblock %}

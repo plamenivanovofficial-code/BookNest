@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Нямате достъп · BookNest{% endblock %}
+{% block content %}
+<section class="error-page">
+  <p class="error-code">403</p>
+  <h1>Нямате достъп до тази страница.</h1>
+  <p class="lead">Само собственикът или модератор може да извърши това действие.</p>
+  <div class="actions"><a class="btn" href="{% url 'home' %}">Към началото</a></div>
+</section>
+{% endblock %}

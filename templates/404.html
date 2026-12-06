@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Страницата не е намерена · BookNest{% endblock %}
+{% block content %}
+<section class="error-page">
+  <p class="error-code">404</p>
+  <h1>Тази страница липсва от рафта.</h1>
+  <p class="lead">Може би книгата е заета или адресът е грешен.</p>
+  <div class="actions"><a class="btn" href="{% url 'home' %}">Към началото</a><a class="btn btn-ghost" href="{% url 'catalog:book_list' %}">Към каталога</a></div>
+</section>
+{% endblock %}

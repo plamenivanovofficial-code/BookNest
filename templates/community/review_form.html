@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Напиши ревю · BookNest{% endblock %}{% block content %}<div class="form-panel"><p class="eyebrow">СПОДЕЛИ МНЕНИЕ</p><h1>Напиши ревю</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Публикувай</button></form></div>{% endblock %}

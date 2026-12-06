@@ -1,0 +1,5 @@
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}<div class="notice notice-{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+</div>
+{% endif %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Входящи заявки · BookNest{% endblock %}
+{% block content %}
+<div class="page-title"><p class="eyebrow">ЗАЕМАНЕ</p><h1>Входящи заявки</h1><p class="muted">Хора, които искат да заемат твоите книги.</p></div>
+<ul class="card-list">
+  {% for r in requests %}
+  <li class="row-card">
+    <div><strong>{{ r.listing.book.title }}</strong> ← {{ r.requester.username }}<br>{% if r.message %}<span>„{{ r.message }}“</span><br>{% endif %}<span class="muted small">{{ r.requested_at|date:"d.m.Y H:i" }}</span></div>
+    {% if r.status == "pending" %}
+    <div class="actions">
+      <form method="post" action="{% url 'lending:loan_request_decision' r.pk 'approve' %}">{% csrf_token %}<button class="btn btn-small" type="submit">Одобри</button></form>
+      <form method="post" action="{% url 'lending:loan_request_decision' r.pk 'decline' %}">{% csrf_token %}<button class="btn btn-small btn-ghost" type="submit">Откажи</button></form>
+    </div>
+    {% else %}<span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span>{% endif %}
+  </li>
+  {% empty %}<li class="empty-panel"><h3>Нямаш входящи заявки.</h3></li>{% endfor %}
+</ul>
+{% endblock %}
