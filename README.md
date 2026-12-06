@@ -4,7 +4,17 @@ BookNest is a community platform for people who share physical books. Readers ke
 
 **Live demo:** https://booknest-6ntc.onrender.com
 
-Demo accounts (created by `seed_demo`): `maria`, `georgi`, `elena`, `nikolay` (readers) and `librarian` (moderator). The password is the value of `DEMO_PASSWORD` (default for local runs: `BookNest-demo-2026`).
+Want to poke around without registering? Use one of the demo accounts (password for all of them: `BookNest-demo-2026`):
+
+| Username | Role | Good for trying |
+| --- | --- | --- |
+| `maria` | Reader | Shelf, reviews, sending loan requests |
+| `georgi` | Reader | Lending listings, approving requests |
+| `elena` | Reader | Reading clubs and discussions |
+| `nikolay` | Reader | Notifications |
+| `librarian` | Librarian (moderator) | Editing the catalog, moderating any content |
+
+The free Render instance falls asleep when idle, so the first page load can take up to a minute. Grab a coffee, it wakes up.
 
 ---
 
