@@ -5,6 +5,7 @@ All secrets and environment-specific values are read from environment
 variables (or a local .env file). See .env.example.
 """
 
+import sys
 from pathlib import Path
 
 import environ
@@ -23,6 +24,12 @@ DEBUG = env('DEBUG')
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')
 
+# Render fills this in by itself, so the live site just works.
+RENDER_EXTERNAL_HOSTNAME = env('RENDER_EXTERNAL_HOSTNAME', default='')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
 
 # Application definition
 
@@ -40,6 +47,7 @@ THIRD_PARTY_APPS = [
 ]
 
 PROJECT_APPS = [
+    'apps.core',
     'apps.accounts',
     'apps.catalog',
     'apps.lending',
@@ -73,6 +81,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'apps.core.context_processors.unread_notifications',
             ],
         },
     },
@@ -81,18 +90,18 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database: PostgreSQL (Neon) via DATABASE_URL
+# Database: PostgreSQL (Neon) via DATABASE_URL.
+# No DATABASE_URL? Then a local SQLite file, so you can take a quick look
+# without setting up Postgres first.
 
 DATABASES = {
-    'default': env.db('DATABASE_URL'),
+    'default': env.db('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
 }
 DATABASES['default']['CONN_MAX_AGE'] = env.int('CONN_MAX_AGE', default=60)
 
 
-# Custom user model.
-# Uncomment ONLY after apps/accounts/models.py defines `class User(AbstractUser)`,
-# and BEFORE running the first `migrate`.
-# AUTH_USER_MODEL = 'accounts.User'
+# Custom user model (extends AbstractUser)
+AUTH_USER_MODEL = 'accounts.User'
 
 
 # Password validation
@@ -105,13 +114,13 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = 'home'
+LOGIN_REDIRECT_URL = 'accounts:dashboard'
 LOGOUT_REDIRECT_URL = 'home'
 
 
 # Internationalization
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'bg'
 TIME_ZONE = 'Europe/Sofia'
 USE_I18N = True
 USE_TZ = True
@@ -125,6 +134,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+SERVE_MEDIA = env.bool('SERVE_MEDIA', default=False)
 
 STORAGES = {
     'default': {
@@ -147,13 +157,53 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {'anon': '100/hour', 'user': '1000/hour'},
 }
+
+
+# Celery: background jobs and scheduled stuff.
+# With REDIS_URL, tasks go through Redis to a real worker.
+# Without it (quick local run, tests) they just run right away in the same process.
+
+from celery.schedules import crontab  # noqa: E402
+
+CELERY_BROKER_URL = env('REDIS_URL', default='')
+RUNNING_TESTS = 'test' in sys.argv
+CELERY_TASK_ALWAYS_EAGER = RUNNING_TESTS or not CELERY_BROKER_URL or env.bool('CELERY_TASK_ALWAYS_EAGER', default=False)
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_BROKER_URL = CELERY_BROKER_URL or 'memory://'
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    'due-date-reminders': {
+        'task': 'apps.notifications.tasks.send_due_date_reminders',
+        'schedule': crontab(hour=9, minute=0),
+    },
+    'purge-old-notifications': {
+        'task': 'apps.notifications.tasks.purge_old_notifications',
+        'schedule': crontab(hour=3, minute=30, day_of_week='mon'),
+    },
+    'recalculate-ratings': {
+        'task': 'apps.catalog.tasks.recalculate_all_ratings',
+        'schedule': crontab(hour=4, minute=0),
+    },
+}
+
+SITE_URL = env(
+    'SITE_URL',
+    default=f'https://{RENDER_EXTERNAL_HOSTNAME}' if RENDER_EXTERNAL_HOSTNAME else 'http://localhost:8000',
+)
 
 
 # Email (console in development; configure SMTP via env in production)
@@ -178,3 +228,16 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 3600
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = 'same-origin'
+    X_FRAME_OPTIONS = 'DENY'
+
+SESSION_COOKIE_HTTPONLY = True
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': env('LOG_LEVEL', default='INFO')},
+}
