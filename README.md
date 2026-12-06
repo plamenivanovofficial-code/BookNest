@@ -2,7 +2,7 @@
 
 BookNest is a community platform for people who share physical books. Readers keep a personal shelf with a yearly reading goal, lend their books to readers in their city through a request → approve → return workflow, review books, and discuss them in reading clubs. Background jobs send notifications and due-date reminders and keep book ratings up to date.
 
-**Live demo:** _add your Render URL here_
+**Live demo:** https://booknest-6ntc.onrender.com
 
 Demo accounts (created by `seed_demo`): `maria`, `georgi`, `elena`, `nikolay` (readers) and `librarian` (moderator). The password is the value of `DEMO_PASSWORD` (default for local runs: `BookNest-demo-2026`).
 
