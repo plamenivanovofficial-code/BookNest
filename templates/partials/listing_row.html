@@ -1,0 +1,7 @@
+{% load booknest_tags %}<li class="row-card">
+  <div class="row-main">
+    <a class="row-title" href="{{ listing.get_absolute_url }}">{{ listing.book.title }}</a>
+    <span class="muted small">{{ listing.city }} · {{ listing.get_condition_display }} · до {{ listing.max_days }} дни · от {{ listing.owner.username }}</span>
+  </div>
+  {% status_badge listing %}
+</li>

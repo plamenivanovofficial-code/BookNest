@@ -2,10 +2,10 @@
 {% block content %}
 <div class="form-panel">
   <p class="eyebrow">ОТЗИВ</p>
-  <h1>{% if object %}Редактирай отзива си{% else %}Отзив за „{{ view.book.title }}“{% endif %}</h1>
-  <form method="post" novalidate>{% csrf_token %}
+  <h1>{% if object %}Редактирай отзива си{% else %}Какво мислиш за книгата?{% endif %}</h1>
+  <form method="post" novalidate class="review-form">{% csrf_token %}
     {% include "partials/form.html" %}
-    <div class="actions"><button class="btn" type="submit">Публикувай</button><a class="btn btn-ghost" href="javascript:history.back()">Отказ</a></div>
+    <div class="actions"><button class="btn" type="submit">Публикувай</button><a class="btn btn-ghost" href="{% if object %}{{ object.book.get_absolute_url }}{% else %}{{ view.book.get_absolute_url }}{% endif %}">Отказ</a></div>
   </form>
 </div>
 {% endblock %}

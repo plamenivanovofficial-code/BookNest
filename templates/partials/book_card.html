@@ -1,10 +1,10 @@
-<article class="book-card">
-  <a href="{% url 'catalog:book_detail' book.pk %}" class="cover-link">
-    {% if book.cover %}<img class="cover-img" src="{{ book.cover.url }}" alt="Корица на {{ book.title }}">{% else %}<div class="cover-placeholder"><span>{{ book.title|truncatechars:40 }}</span></div>{% endif %}
+{% load booknest_tags %}<article class="book-card">
+  <a href="{{ book.get_absolute_url }}" class="cover-link" tabindex="-1" aria-hidden="true">
+    {% if book.cover %}<img class="cover-img" src="{{ book.cover.url }}" alt="" loading="lazy">{% else %}<div class="cover-placeholder hue-{{ book.pk|cover_hue }}"><span>{{ book.title|truncatechars:40 }}</span><small>{{ book.authors_display|truncatechars:30 }}</small></div>{% endif %}
   </a>
   <div class="card-body">
-    <p class="eyebrow">{% for g in book.genres.all %}{{ g.name }}{% if not forloop.last %} · {% endif %}{% empty %}Без жанр{% endfor %}</p>
-    <h3><a href="{% url 'catalog:book_detail' book.pk %}">{{ book.title }}</a></h3>
-    <p class="muted">{% for a in book.authors.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+    <p class="muted small">{{ book.authors_display }}</p>
+    {% rating_badge book %}
   </div>
 </article>

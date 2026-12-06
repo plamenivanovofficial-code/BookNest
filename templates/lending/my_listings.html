@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}Моите обяви · BookNest{% endblock %}
+{% block content %}
+<div class="page-title with-action">
+  <div><p class="eyebrow">ЗАЕМАНЕ</p><h1>Моите обяви</h1><p class="muted">Книгите, които предлагаш на други читатели.</p></div>
+  <div class="actions"><a class="btn btn-ghost" href="{% url 'lending:incoming_requests' %}">Входящи заявки</a><a class="btn" href="{% url 'lending:listing_create' %}">+ Нова обява</a></div>
+</div>
+<ul class="card-list">
+  {% for listing in listings %}
+  <li class="row-card">
+    <div class="row-main"><a class="row-title" href="{{ listing.get_absolute_url }}">{{ listing.book.title }}</a><span class="muted small">{{ listing.city }} · {{ listing.get_condition_display }} · публикувана {{ listing.created_at|date:"d.m.Y" }}</span></div>
+    <div class="actions">{% status_badge listing %}<a class="btn btn-small btn-ghost" href="{% url 'lending:listing_update' listing.pk %}">Редактирай</a><a class="btn btn-small btn-ghost btn-danger-text" href="{% url 'lending:listing_delete' listing.pk %}">Изтрий</a></div>
+  </li>
+  {% empty %}{% url 'lending:listing_create' as new_url %}<li>{% include "partials/empty.html" with title="Още нямаш обяви." text="Предложи книга, която вече си прочел." link=new_url link_text="Нова обява" %}</li>{% endfor %}
+</ul>
+{% endblock %}

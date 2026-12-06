@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}Моят рафт · BookNest{% endblock %}
+{% block content %}
+<div class="page-title with-action">
+  <div><p class="eyebrow">ЛИЧЕН РАФТ</p><h1>Моят рафт</h1><p class="muted">Прочетени тази година: <strong>{{ read_this_year }}</strong> от {{ user.reading_goal }}.</p>
+  <div class="progress wide"><span style="width:{{ goal_percent }}%"></span></div></div>
+  <a class="btn" href="{% url 'catalog:book_list' %}">+ Намери книга</a>
+</div>
+<nav class="tabs" aria-label="Филтър по статус">
+  <a class="{% if not current_status %}active{% endif %}" href="{% url 'catalog:my_shelf' %}">Всички</a>
+  {% for value, label in statuses %}<a class="{% if current_status == value %}active{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+</nav>
+<ul class="card-list">
+  {% for item in items %}
+  <li class="row-card">
+    <div class="row-main"><a class="row-title" href="{{ item.book.get_absolute_url }}">{{ item.book.title }}</a><span class="muted small">{{ item.book.authors_display }} · {{ item.get_status_display }}{% if item.finished_on %} на {{ item.finished_on|date:"d.m.Y" }}{% endif %}</span></div>
+    <div class="actions"><a class="btn btn-small btn-ghost" href="{{ item.book.get_absolute_url }}">Смени статус</a><a class="btn btn-small btn-ghost btn-danger-text" href="{% url 'catalog:shelf_remove' item.pk %}">Махни</a></div>
+  </li>
+  {% empty %}{% url 'catalog:book_list' as browse_url %}<li>{% include "partials/empty.html" with title="Рафтът ти е празен." text="Отвори книга от каталога и я добави на рафта." link=browse_url link_text="Към каталога" %}</li>{% endfor %}
+</ul>
+{% endblock %}

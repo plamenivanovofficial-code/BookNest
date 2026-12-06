@@ -1,7 +1,8 @@
-<div class="form-panel">
+<div class="form-panel narrow confirm-panel">
+  <div class="confirm-icon" aria-hidden="true">!</div>
   <p class="eyebrow">ПОТВЪРЖДЕНИЕ</p>
   <h1>{{ heading }}</h1>
-  <p>Сигурни ли сте, че искате да изтриете „<strong>{{ object }}</strong>“? Това действие не може да бъде отменено.</p>
+  <p>Сигурен ли си, че искаш да изтриеш „<strong>{{ object }}</strong>“? Това действие не може да бъде отменено.</p>
   <form method="post" class="actions">{% csrf_token %}
     <button class="btn btn-danger" type="submit">Да, изтрий</button>
     <a class="btn btn-ghost" href="{{ cancel_url }}">Отказ</a>

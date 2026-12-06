@@ -1,11 +1,12 @@
-{% extends "base.html" %}{% block title %}Дискусии · BookNest{% endblock %}
+{% extends "base.html" %}{% block title %}Теми · {{ club.name }} · BookNest{% endblock %}
 {% block content %}
-<a class="back-link" href="{% url 'community:club_detail' view.kwargs.club_pk %}">← Към клуба</a>
+<a class="back-link" href="{{ club.get_absolute_url }}">← {{ club.name }}</a>
 <div class="page-title with-action">
-  <div><p class="eyebrow">ДИСКУСИИ</p><h1>Всички теми</h1></div>
-  {% if user.is_authenticated %}<a class="btn" href="{% url 'community:discussion_create' view.kwargs.club_pk %}">+ Нова тема</a>{% endif %}
+  <div><p class="eyebrow">ДИСКУСИИ</p><h1>Всички теми в „{{ club.name }}“</h1></div>
+  {% if is_member %}<a class="btn" href="{% url 'community:discussion_create' club.pk %}">+ Нова тема</a>{% endif %}
 </div>
 {% for d in discussions %}
-<article class="review"><h3>{{ d.title }}</h3><p>{{ d.body|linebreaksbr }}</p><p class="muted small">{{ d.author.username }} · {{ d.created_at|date:"d.m.Y H:i" }}</p></article>
-{% empty %}<div class="empty-panel"><h3>Още няма дискусии.</h3></div>{% endfor %}
+<a class="discussion-row" href="{{ d.get_absolute_url }}">{% if d.is_pinned %}<span class="badge">📌</span> {% endif %}<strong>{{ d.title }}</strong><span class="muted small">{{ d.body|truncatewords:20 }}</span><span class="muted small">{{ d.author.username }} · {{ d.created_at|date:"d.m.Y H:i" }} · {{ d.comment_total }} коментара</span></a>
+{% empty %}{% include "partials/empty.html" with title="Още няма дискусии." %}{% endfor %}
+{% include "partials/pagination.html" %}
 {% endblock %}

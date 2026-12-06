@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Махане от рафта · BookNest{% endblock %}
+{% block content %}{% url 'catalog:my_shelf' as cancel_url %}{% include "partials/confirm_delete.html" with heading="Махане от рафта" cancel_url=cancel_url %}{% endblock %}

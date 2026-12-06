@@ -1,0 +1,6 @@
+{% load booknest_tags %}<article class="club-card">
+  <div class="club-card-top"><span class="avatar-sm hue-{{ club.pk|cover_hue }}">{{ club.name|initials }}</span>{% if club.is_private %}<span class="badge">Частен</span>{% endif %}</div>
+  <h3><a href="{{ club.get_absolute_url }}">{{ club.name }}</a></h3>
+  <p class="muted small">{{ club.description|truncatewords:18 }}</p>
+  <p class="small">{{ club.member_total }} {{ club.member_total|bg_plural:"член,члена" }}{% if club.current_book %} · чете „{{ club.current_book.title|truncatechars:28 }}“{% endif %}</p>
+</article>

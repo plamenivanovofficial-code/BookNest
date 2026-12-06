@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Изтриване на тема · BookNest{% endblock %}
+{% block content %}{% include "partials/confirm_delete.html" with heading="Изтриване на тема" cancel_url=object.get_absolute_url %}{% endblock %}

@@ -5,7 +5,7 @@
   <h1>{% if object %}Редактирай „{{ object.title }}“{% else %}Добави книга{% endif %}</h1>
   <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
     {% include "partials/form.html" %}
-    <div class="actions"><button class="btn" type="submit">Запази</button><a class="btn btn-ghost" href="{% if object %}{% url 'catalog:book_detail' object.pk %}{% else %}{% url 'catalog:book_list' %}{% endif %}">Отказ</a></div>
+    <div class="actions"><button class="btn" type="submit">Запази</button><a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'catalog:book_list' %}{% endif %}">Отказ</a></div>
   </form>
 </div>
 {% endblock %}

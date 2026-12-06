@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}Автори · BookNest{% endblock %}
+{% block content %}
+<div class="page-title"><p class="eyebrow">АВТОРИ</p><h1>Автори в каталога</h1><p class="muted">Подредени по брой книги.</p></div>
+<div class="author-grid">
+  {% for author in authors %}
+  <a class="author-card" href="{{ author.get_absolute_url }}"><span class="avatar-sm hue-{{ author.pk|cover_hue }}">{{ author.name|initials }}</span><span><strong>{{ author.name }}</strong><br><span class="muted small">{{ author.book_total }} {{ author.book_total|bg_plural:"книга,книги" }}</span></span></a>
+  {% empty %}{% include "partials/empty.html" with title="Още няма автори." %}{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

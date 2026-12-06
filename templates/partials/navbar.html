@@ -1,25 +1,41 @@
-<header class="header">
-  <a class="logo" href="{% url 'home' %}">BookNest<span>.</span></a>
-  <button class="nav-toggle" type="button" aria-label="Меню" data-nav-toggle>☰</button>
-  <nav class="nav" data-nav>
-    <a href="{% url 'home' %}">Начало</a>
-    <a href="{% url 'catalog:book_list' %}">Книги</a>
-    <a href="{% url 'lending:listing_list' %}">Заемане</a>
-    <a href="{% url 'community:club_list' %}">Клубове</a>
-    {% if user.is_authenticated %}
-      <a href="{% url 'lending:my_requests' %}">Моите заявки</a>
-      <a href="{% url 'lending:incoming_requests' %}">Входящи</a>
-      <a href="{% url 'notifications:list' %}">Известия</a>
-    {% endif %}
-  </nav>
-  <div class="header-actions">
-    {% if user.is_authenticated %}
-      {% if user.profile %}<a class="text-link" href="{% url 'accounts:profile' user.profile.pk %}">{{ user.username }}</a>{% endif %}
-      {% if user.is_staff %}<a class="text-link" href="{% url 'admin:index' %}">Админ</a>{% endif %}
-      <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">{% csrf_token %}<button class="btn btn-small btn-ghost" type="submit">Изход</button></form>
-    {% else %}
-      <a class="text-link" href="{% url 'accounts:login' %}">Вход</a>
-      <a class="btn btn-small" href="{% url 'accounts:register' %}">Регистрация</a>
-    {% endif %}
+{% load booknest_tags %}
+<header class="header" data-header>
+  <div class="header-inner">
+    <a class="logo" href="{% url 'home' %}" aria-label="BookNest начало"><span class="logo-mark" aria-hidden="true">B</span>BookNest</a>
+    <button class="nav-toggle" type="button" aria-label="Отвори менюто" aria-expanded="false" data-nav-toggle><span></span><span></span></button>
+    <nav class="nav" aria-label="Основна навигация">
+      <a class="{% active 'catalog:book_list' %}" href="{% url 'catalog:book_list' %}">Каталог</a>
+      <a class="{% active 'catalog:author_list' %}" href="{% url 'catalog:author_list' %}">Автори</a>
+      <a class="{% active 'lending:listing_list' %}" href="{% url 'lending:listing_list' %}">Заемане</a>
+      <a class="{% active 'community:club_list' %}" href="{% url 'community:club_list' %}">Клубове</a>
+      <a class="{% active 'about' %}" href="{% url 'about' %}">За BookNest</a>
+    </nav>
+    <div class="header-actions">
+      {% if user.is_authenticated %}
+        <a class="icon-btn" href="{% url 'notifications:list' %}" aria-label="Известия ({{ unread_notifications_count }} непрочетени)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          {% if unread_notifications_count %}<span class="dot-badge" data-unread-badge>{{ unread_notifications_count }}</span>{% endif %}
+        </a>
+        <details class="user-menu">
+          <summary><span class="avatar-xs">{{ user.display_name|initials }}</span><span class="user-name">{{ user.username }}</span></summary>
+          <div class="menu-panel">
+            <a href="{% url 'accounts:dashboard' %}">Моето табло</a>
+            <a href="{% url 'catalog:my_shelf' %}">Моят рафт</a>
+            <a href="{% url 'lending:my_listings' %}">Моите обяви</a>
+            <a href="{% url 'lending:my_requests' %}">Заявки, които пратих</a>
+            <a href="{% url 'lending:incoming_requests' %}">Входящи заявки</a>
+            <a href="{% url 'community:club_list' %}?mine=1">Моите клубове</a>
+            <hr>
+            <a href="{% url 'accounts:profile' user.profile.pk %}">Публичен профил</a>
+            <a href="{% url 'accounts:settings' %}">Настройки</a>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">Администрация</a>{% endif %}
+            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Изход</button></form>
+          </div>
+        </details>
+      {% else %}
+        <a class="btn btn-ghost btn-small" href="{% url 'accounts:login' %}">Вход</a>
+        <a class="btn btn-small" href="{% url 'accounts:register' %}">Регистрация</a>
+      {% endif %}
+    </div>
   </div>
 </header>

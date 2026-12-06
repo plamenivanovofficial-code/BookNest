@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}Най-високо оценени · BookNest{% endblock %}
+{% block content %}
+<div class="page-title"><p class="eyebrow">КЛАСАЦИЯ</p><h1>Най-високо оценени книги</h1><p class="muted">Подредени по средна оценка от отзивите на читателите. Обновява се автоматично във фонов режим.</p></div>
+<ol class="rank-list big">
+  {% for book in books %}
+  <li><span class="rank">{{ forloop.counter }}</span><a href="{{ book.get_absolute_url }}"><strong>{{ book.title }}</strong><span class="muted small">{{ book.authors_display }}</span></a>{% rating_badge book %}</li>
+  {% empty %}<li>{% include "partials/empty.html" with title="Още няма оценени книги." %}</li>{% endfor %}
+</ol>
+{% endblock %}

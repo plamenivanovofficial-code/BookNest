@@ -1,13 +1,15 @@
 {% extends "base.html" %}{% block title %}Известия · BookNest{% endblock %}
 {% block content %}
-<div class="page-title"><p class="eyebrow">ИЗВЕСТИЯ</p><h1>Какво ново</h1></div>
+<div class="page-title with-action"><div><p class="eyebrow">ИЗВЕСТИЯ</p><h1>Какво ново</h1></div>
+{% if unread_notifications_count %}<form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Маркирай всички като прочетени</button></form>{% endif %}</div>
+<nav class="tabs"><a class="{% if not request.GET.unread %}active{% endif %}" href="{% url 'notifications:list' %}">Всички</a><a class="{% if request.GET.unread %}active{% endif %}" href="?unread=1">Непрочетени ({{ unread_notifications_count }})</a></nav>
 <ul class="card-list">
   {% for n in notifications %}
   <li class="row-card{% if not n.is_read %} unread{% endif %}">
-    <div><strong>{{ n.title }}</strong><br><span>{{ n.message }}</span><br><span class="muted small">{{ n.created_at|timesince }} назад</span></div>
+    <div class="row-main"><span class="row-title">{{ n.title }}</span><span>{{ n.message }}</span><span class="muted small">{{ n.get_kind_display }} · преди {{ n.created_at|timesince }}</span></div>
     {% if not n.is_read %}<form method="post" action="{% url 'notifications:mark_read' n.pk %}">{% csrf_token %}<button class="btn btn-small" type="submit">{% if n.url %}Отвори{% else %}Прочетено{% endif %}</button></form>{% elif n.url %}<a class="btn btn-small btn-ghost" href="{{ n.url }}">Отвори</a>{% endif %}
   </li>
-  {% empty %}<li class="empty-panel"><h3>Нямаш известия.</h3></li>{% endfor %}
+  {% empty %}<li>{% include "partials/empty.html" with title="Нямаш известия." %}</li>{% endfor %}
 </ul>
 {% include "partials/pagination.html" %}
 {% endblock %}

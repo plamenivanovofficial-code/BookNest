@@ -1,13 +1,27 @@
 <footer class="footer">
-  <div>
-    <a class="logo logo-small" href="{% url 'home' %}">BookNest<span>.</span></a>
-    <p class="muted">Място за читатели, които споделят книги.</p>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="logo" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true">B</span>BookNest</a>
+      <p class="muted">Общност за хора, които обичат да споделят книги.</p>
+    </div>
+    <nav class="footer-col" aria-label="Открий">
+      <h4>Открий</h4>
+      <a href="{% url 'catalog:book_list' %}">Каталог</a>
+      <a href="{% url 'catalog:top_rated' %}">Най-високо оценени</a>
+      <a href="{% url 'catalog:author_list' %}">Автори</a>
+    </nav>
+    <nav class="footer-col" aria-label="Общност">
+      <h4>Общност</h4>
+      <a href="{% url 'lending:listing_list' %}">Книги за заемане</a>
+      <a href="{% url 'community:club_list' %}">Читателски клубове</a>
+      <a href="{% url 'about' %}">Как работи</a>
+    </nav>
+    <nav class="footer-col" aria-label="За разработчици">
+      <h4>Разработчици</h4>
+      <a href="{% url 'api:api-root' %}">REST API</a>
+      <a href="{% url 'api:stats' %}">Статистика (JSON)</a>
+      {% if not user.is_authenticated %}<a href="{% url 'accounts:register' %}">Създай профил</a>{% endif %}
+    </nav>
   </div>
-  <nav class="footer-links">
-    <a href="{% url 'catalog:book_list' %}">Каталог</a>
-    <a href="{% url 'lending:listing_list' %}">Обяви за заемане</a>
-    <a href="{% url 'community:club_list' %}">Читателски клубове</a>
-    <a href="{% url 'api:book_list' %}">API</a>
-  </nav>
-  <p class="muted small">© {% now "Y" %} BookNest · Споделяй книги отговорно.</p>
+  <p class="footer-bottom muted small">© {% now "Y" %} BookNest · Споделяй книги отговорно.</p>
 </footer>

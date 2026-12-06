@@ -1,17 +1,22 @@
-{% extends "base.html" %}{% block title %}Входящи заявки · BookNest{% endblock %}
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}Входящи заявки · BookNest{% endblock %}
 {% block content %}
-<div class="page-title"><p class="eyebrow">ЗАЕМАНЕ</p><h1>Входящи заявки</h1><p class="muted">Хора, които искат да заемат твоите книги.</p></div>
+<div class="page-title with-action"><div><p class="eyebrow">ЗАЕМАНЕ</p><h1>Входящи заявки</h1><p class="muted">Хора, които искат да заемат твоите книги.</p></div><a class="btn btn-ghost" href="{% url 'lending:my_listings' %}">Моите обяви</a></div>
+{% include "lending/_status_filter.html" %}
 <ul class="card-list">
   {% for r in requests %}
-  <li class="row-card">
-    <div><strong>{{ r.listing.book.title }}</strong> ← {{ r.requester.username }}<br>{% if r.message %}<span>„{{ r.message }}“</span><br>{% endif %}<span class="muted small">{{ r.requested_at|date:"d.m.Y H:i" }}</span></div>
-    {% if r.status == "pending" %}
+  <li class="row-card{% if r.is_overdue %} overdue{% endif %}">
+    <div class="row-main"><span class="row-title">{{ r.listing.book.title }} ← <a href="{% url 'accounts:profile' r.requester.profile.pk %}">{{ r.requester.username }}</a></span>
+      {% if r.message %}<span>„{{ r.message }}“</span>{% endif %}
+      <span class="muted small">{{ r.created_at|date:"d.m.Y H:i" }}{% if r.due_date %} · до {{ r.due_date|date:"d.m.Y" }}{% endif %}</span></div>
     <div class="actions">
-      <form method="post" action="{% url 'lending:loan_request_decision' r.pk 'approve' %}">{% csrf_token %}<button class="btn btn-small" type="submit">Одобри</button></form>
-      <form method="post" action="{% url 'lending:loan_request_decision' r.pk 'decline' %}">{% csrf_token %}<button class="btn btn-small btn-ghost" type="submit">Откажи</button></form>
+      {% if r.status == "pending" %}
+        <form method="post" action="{% url 'lending:loan_request_action' r.pk 'approve' %}">{% csrf_token %}<button class="btn btn-small" type="submit">Одобри</button></form>
+        <form method="post" action="{% url 'lending:loan_request_action' r.pk 'decline' %}">{% csrf_token %}<button class="btn btn-small btn-ghost" type="submit">Откажи</button></form>
+      {% elif r.status == "approved" %}
+        {% status_badge r %}<form method="post" action="{% url 'lending:loan_request_action' r.pk 'returned' %}">{% csrf_token %}<button class="btn btn-small btn-ghost" type="submit">Върната е</button></form>
+      {% else %}{% status_badge r %}{% endif %}
     </div>
-    {% else %}<span class="badge badge-{{ r.status }}">{{ r.get_status_display }}</span>{% endif %}
   </li>
-  {% empty %}<li class="empty-panel"><h3>Нямаш входящи заявки.</h3></li>{% endfor %}
+  {% empty %}<li>{% include "partials/empty.html" with title="Нямаш входящи заявки." %}</li>{% endfor %}
 </ul>
 {% endblock %}

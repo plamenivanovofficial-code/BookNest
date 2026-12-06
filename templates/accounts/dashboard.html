@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}Моето табло · BookNest{% endblock %}
+{% block content %}
+<div class="page-title with-action">
+  <div><p class="eyebrow">МОЕТО ТАБЛО</p><h1>Здравей, {{ user.display_name }}!</h1></div>
+  <div class="actions"><a class="btn" href="{% url 'lending:listing_create' %}">+ Нова обява</a><a class="btn btn-ghost" href="{% url 'catalog:book_create' %}">+ Добави книга</a></div>
+</div>
+<section class="stat-grid">
+  <a class="stat-card" href="{% url 'catalog:my_shelf' %}?status=read">
+    <span class="stat-label">Цел за {% now "Y" %}</span>
+    <strong>{{ read_this_year }} / {{ user.reading_goal }}</strong>
+    <div class="progress" role="progressbar" aria-valuenow="{{ goal_percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width:{{ goal_percent }}%"></span></div>
+  </a>
+  <a class="stat-card" href="{% url 'lending:incoming_requests' %}?status=pending"><span class="stat-label">Чакащи заявки към мен</span><strong>{{ pending_incoming }}</strong></a>
+  <a class="stat-card" href="{% url 'lending:my_requests' %}?status=approved"><span class="stat-label">Заети от мен</span><strong>{{ active_borrowed|length }}</strong></a>
+  <a class="stat-card" href="{% url 'notifications:list' %}?unread=1"><span class="stat-label">Непрочетени известия</span><strong>{{ unread_notifications_count }}</strong></a>
+</section>
+<section class="two-col wide-left">
+  <div>
+    <div class="section-head"><h2>Чета в момента</h2><a class="text-link" href="{% url 'catalog:my_shelf' %}">Целият рафт →</a></div>
+    <ul class="card-list">{% for item in reading_now %}<li class="row-card"><div class="row-main"><a class="row-title" href="{{ item.book.get_absolute_url }}">{{ item.book.title }}</a><span class="muted small">на рафта от {{ item.added_at|date:"d.m.Y" }}</span></div></li>{% empty %}<li class="muted">Нищо в момента. <a class="text-link" href="{% url 'catalog:book_list' %}">Избери книга →</a></li>{% endfor %}</ul>
+    {% if active_borrowed %}<div class="section-head"><h2>Книги, които трябва да върна</h2></div>
+    <ul class="card-list">{% for loan in active_borrowed %}<li class="row-card{% if loan.is_overdue %} overdue{% endif %}"><div class="row-main"><a class="row-title" href="{{ loan.listing.get_absolute_url }}">{{ loan.listing.book.title }}</a><span class="muted small">до {{ loan.due_date|date:"d.m.Y" }}{% if loan.is_overdue %} · просрочена{% endif %}</span></div></li>{% endfor %}</ul>{% endif %}
+    <div class="section-head"><h2>Препоръчани за теб</h2><a class="text-link" href="{% url 'accounts:settings' %}">Любими жанрове →</a></div>
+    <div class="book-grid small-grid">{% for book in recommendations %}{% include "partials/book_card.html" %}{% empty %}<p class="muted">Избери любими жанрове в настройките, за да получаваш препоръки.</p>{% endfor %}</div>
+  </div>
+  <aside class="panel">
+    <div class="section-head"><h2>Известия</h2><a class="text-link" href="{% url 'notifications:list' %}">Всички →</a></div>
+    <ul class="plain-list">{% for n in recent_notifications %}<li class="{% if not n.is_read %}unread-dot{% endif %}"><strong class="small">{{ n.title }}</strong><br><span class="muted small">{{ n.created_at|timesince }} назад</span></li>{% empty %}<li class="muted">Нямаш известия.</li>{% endfor %}</ul>
+  </aside>
+</section>
+{% endblock %}

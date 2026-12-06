@@ -3,10 +3,10 @@
 <div class="form-panel">
   <p class="eyebrow">ЗАЕМАНЕ</p>
   <h1>{% if object %}Редактирай обявата{% else %}Предложи книга за заемане{% endif %}</h1>
-  <p class="muted">Книгата я няма в списъка? <a class="text-link" href="{% url 'catalog:book_create' %}">Добави я първо в каталога.</a></p>
+  {% if not object %}<p class="muted small">Книгата я няма в списъка? <a class="text-link" href="{% url 'catalog:book_create' %}">Добави я първо в каталога.</a></p>{% endif %}
   <form method="post" novalidate>{% csrf_token %}
     {% include "partials/form.html" %}
-    <div class="actions"><button class="btn" type="submit">Запази</button><a class="btn btn-ghost" href="{% if object %}{% url 'lending:listing_detail' object.pk %}{% else %}{% url 'lending:listing_list' %}{% endif %}">Отказ</a></div>
+    <div class="actions"><button class="btn" type="submit">Запази</button><a class="btn btn-ghost" href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'lending:listing_list' %}{% endif %}">Отказ</a></div>
   </form>
 </div>
 {% endblock %}

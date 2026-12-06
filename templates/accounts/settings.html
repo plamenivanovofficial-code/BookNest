@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Настройки · BookNest{% endblock %}
+{% block content %}
+<div class="form-panel">
+  <p class="eyebrow">НАСТРОЙКИ</p>
+  <h1>Лични данни и предпочитания</h1>
+  <p class="muted small">Любимите жанрове се използват за препоръките в таблото ти.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form.html" %}
+    <div class="actions"><button class="btn" type="submit">Запази</button><a class="btn btn-ghost" href="{% url 'accounts:dashboard' %}">Отказ</a></div>
+  </form>
+  <hr>
+  <div class="danger-zone"><h3>Изтриване на профила</h3><p class="muted small">Всички твои книги на рафта, обяви и отзиви ще бъдат изтрити.</p><a class="btn btn-small btn-ghost btn-danger-text" href="{% url 'accounts:delete' %}">Изтрий профила</a></div>
+</div>
+{% endblock %}

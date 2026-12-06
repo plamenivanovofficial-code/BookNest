@@ -5,17 +5,15 @@
   {% if user.is_authenticated %}<a class="btn" href="{% url 'lending:listing_create' %}">+ Нова обява</a>{% endif %}
 </div>
 <form class="filter-bar" method="get">
-  <input name="q" placeholder="Заглавие или описание…" value="{{ request.GET.q }}">
-  <input name="city" placeholder="Град" value="{{ request.GET.city }}">
+  <input class="input" name="q" placeholder="Заглавие или автор…" value="{{ request.GET.q }}" aria-label="Търсене">
+  <input class="input" name="city" placeholder="Град" value="{{ request.GET.city }}" list="city-list" aria-label="Град">
+  <datalist id="city-list">{% for c in cities %}<option value="{{ c }}">{% endfor %}</datalist>
+  <select class="input" name="condition" aria-label="Състояние"><option value="">Всяко състояние</option>{% for value, label in conditions %}<option value="{{ value }}"{% if request.GET.condition == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
   <button class="btn" type="submit">Търси</button>
 </form>
 <ul class="card-list">
-  {% for listing in listings %}
-  <li class="row-card">
-    <div><a href="{% url 'lending:listing_detail' listing.pk %}"><strong>{{ listing.book.title }}</strong></a><br><span class="muted">{{ listing.city }} · {{ listing.get_condition_display }} · от {{ listing.owner.username }}</span></div>
-    <a class="btn btn-small" href="{% url 'lending:listing_detail' listing.pk %}">Детайли</a>
-  </li>
-  {% empty %}<li class="empty-panel"><h3>Няма свободни обяви.</h3><p>Опитай с друг град или търсене.</p></li>{% endfor %}
+  {% for listing in listings %}{% include "partials/listing_row.html" %}
+  {% empty %}<li>{% include "partials/empty.html" with title="Няма свободни обяви." text="Опитай с друг град или търсене." %}</li>{% endfor %}
 </ul>
 {% include "partials/pagination.html" %}
 {% endblock %}

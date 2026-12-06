@@ -1,7 +1,7 @@
 {% if is_paginated %}
-<nav class="pagination">
-  {% if page_obj.has_previous %}<a class="btn btn-small btn-ghost" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}
-  <span class="muted">Страница {{ page_obj.number }} от {{ page_obj.paginator.num_pages }}</span>
-  {% if page_obj.has_next %}<a class="btn btn-small btn-ghost" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Напред →</a>{% endif %}
+<nav class="pagination" aria-label="Страници">
+  {% if page_obj.has_previous %}<a class="btn btn-small btn-ghost" href="{% querystring page=page_obj.previous_page_number %}">← Назад</a>{% endif %}
+  <span class="muted small">Страница {{ page_obj.number }} от {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="btn btn-small btn-ghost" href="{% querystring page=page_obj.next_page_number %}">Напред →</a>{% endif %}
 </nav>
 {% endif %}

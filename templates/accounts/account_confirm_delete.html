@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Изтриване на профила · BookNest{% endblock %}
+{% block content %}
+<div class="form-panel narrow confirm-panel">
+  <div class="confirm-icon" aria-hidden="true">!</div>
+  <p class="eyebrow">ПОТВЪРЖДЕНИЕ</p>
+  <h1>Изтриване на профила</h1>
+  <p>Това ще изтрие профила ти и цялото ти съдържание. Действието не може да бъде отменено.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form.html" %}
+    <div class="actions"><button class="btn btn-danger" type="submit">Изтрий завинаги</button><a class="btn btn-ghost" href="{% url 'accounts:settings' %}">Отказ</a></div>
+  </form>
+</div>
+{% endblock %}

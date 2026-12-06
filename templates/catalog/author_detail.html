@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load booknest_tags %}{% block title %}{{ author.name }} · BookNest{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'catalog:author_list' %}">← Всички автори</a>
+<section class="profile-head">
+  <div class="avatar avatar-initial hue-{{ author.pk|cover_hue }}">{{ author.name|initials }}</div>
+  <div><p class="eyebrow">АВТОР{% if author.birth_year %} · РОДЕН {{ author.birth_year }}{% endif %}</p><h1>{{ author.name }}</h1>{% if author.biography %}<p class="prose">{{ author.biography|linebreaksbr }}</p>{% endif %}</div>
+</section>
+<section>
+  <div class="section-head"><h2>Книги ({{ books|length }})</h2></div>
+  <div class="book-grid">{% for book in books %}{% include "partials/book_card.html" %}{% empty %}<p class="muted">Няма книги от този автор.</p>{% endfor %}</div>
+</section>
+{% endblock %}

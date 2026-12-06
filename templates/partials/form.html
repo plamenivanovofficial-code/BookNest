@@ -1,8 +1,8 @@
-{% if form.non_field_errors %}<div class="notice notice-error">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% if form.non_field_errors %}<div class="notice notice-error">{% for e in form.non_field_errors %}<span>{{ e }}</span>{% endfor %}</div>{% endif %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 {% for field in form.visible_fields %}
-<div class="field{% if field.errors %} has-error{% endif %}{% if field.field.widget.input_type == 'checkbox' %} field-check{% endif %}">
-  <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}</label>
+<div class="field{% if field.errors %} has-error{% endif %}{% if field.field.widget.input_type == 'checkbox' %} field-check{% endif %}{% if field.field.disabled %} field-disabled{% endif %}">
+  {% if field.label %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}{% if field.field.disabled %} <span class="lock" title="Само за четене">🔒</span>{% endif %}</label>{% endif %}
   {{ field }}
   {% if field.help_text %}<small class="help">{{ field.help_text|safe }}</small>{% endif %}
   {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}

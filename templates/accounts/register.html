@@ -1,12 +1,15 @@
 {% extends "base.html" %}{% block title %}Регистрация · BookNest{% endblock %}
 {% block content %}
-<div class="form-panel narrow">
-  <p class="eyebrow">НОВ ЧИТАТЕЛ</p>
-  <h1>Регистрация</h1>
-  <form method="post" novalidate>{% csrf_token %}
-    {% include "partials/form.html" %}
-    <button class="btn btn-block" type="submit">Създай профил</button>
-  </form>
-  <p class="muted center">Вече имаш профил? <a class="text-link" href="{% url 'accounts:login' %}">Влез</a></p>
+<div class="auth-wrap">
+  <div class="form-panel narrow">
+    <p class="eyebrow">НОВ ЧИТАТЕЛ</p>
+    <h1>Създай профил</h1>
+    <p class="muted small">Регистрацията е безплатна. Ще получиш приветствен имейл.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "partials/form.html" %}
+      <button class="btn btn-block" type="submit">Създай профил</button>
+    </form>
+    <p class="muted center small">Вече имаш профил? <a class="text-link" href="{% url 'accounts:login' %}">Влез</a></p>
+  </div>
 </div>
 {% endblock %}

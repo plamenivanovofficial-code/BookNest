@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Как работи · BookNest{% endblock %}
+{% block content %}
+<div class="page-title center"><p class="eyebrow">ЗА BOOKNEST</p><h1>Една книга, много читатели.</h1><p class="lead">BookNest свързва хора, които имат книги, с хора, които искат да ги прочетат.</p></div>
+<section class="steps">
+  <div class="step"><span class="step-num">1</span><h3>Добави книгите си</h3><p class="muted">Намери книгата в <a class="text-link" href="{% url 'catalog:book_list' %}">каталога</a> или я добави, после я сложи на рафта си.</p></div>
+  <div class="step"><span class="step-num">2</span><h3>Публикувай обява</h3><p class="muted">Посочи град, състояние и за колко дни я даваш. Обявата се появява в <a class="text-link" href="{% url 'lending:listing_list' %}">Заемане</a>.</p></div>
+  <div class="step"><span class="step-num">3</span><h3>Одобри заявка</h3><p class="muted">Получаваш известие и имейл. След одобрение BookNest напомня на заемащия преди срока.</p></div>
+  <div class="step"><span class="step-num">4</span><h3>Обсъди прочетеното</h3><p class="muted">Влез в <a class="text-link" href="{% url 'community:club_list' %}">читателски клуб</a> и сподели мнението си.</p></div>
+</section>
+<section class="two-col">
+  <div class="panel"><h2>Роли</h2><p><strong>Читатели</strong> добавят книги, отзиви, обяви и клубове и управляват само своето съдържание.</p><p><strong>Библиотекари</strong> са модератори: могат да редактират каталога и да премахват неподходящи отзиви и дискусии.</p></div>
+  <div class="panel"><h2>Отворено API</h2><p>Каталогът, обявите и отзивите са достъпни като JSON през <a class="text-link" href="{% url 'api:api-root' %}">REST API</a>. Можеш да го разгледаш директно в браузъра.</p></div>
+</section>
+{% endblock %}

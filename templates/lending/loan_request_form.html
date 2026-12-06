@@ -1,12 +1,12 @@
-{% extends "base.html" %}{% block title %}Заявка · BookNest{% endblock %}
+{% extends "base.html" %}{% block title %}Заявка за заемане · BookNest{% endblock %}
 {% block content %}
 <div class="form-panel">
   <p class="eyebrow">ЗАЯВКА ЗА ЗАЕМАНЕ</p>
-  <h1>„{{ view.listing.book.title }}“</h1>
-  <p class="muted">Собственик: {{ view.listing.owner.username }} · {{ view.listing.city }}</p>
+  <h1>Заяви „{{ view.listing.book.title }}“</h1>
+  <p class="muted small">Собственикът ще получи известие и имейл. Можеш да оттеглиш заявката, докато чака отговор.</p>
   <form method="post" novalidate>{% csrf_token %}
     {% include "partials/form.html" %}
-    <div class="actions"><button class="btn" type="submit">Изпрати заявката</button><a class="btn btn-ghost" href="{% url 'lending:listing_detail' view.listing.pk %}">Отказ</a></div>
+    <div class="actions"><button class="btn" type="submit">Изпрати заявката</button><a class="btn btn-ghost" href="{{ view.listing.get_absolute_url }}">Отказ</a></div>
   </form>
 </div>
 {% endblock %}

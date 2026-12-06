@@ -1,0 +1,1 @@
+{% load booknest_tags %}{% if count %}<span class="rating" title="{{ average|floatformat:1 }} от 5"><span class="stars">{{ average|stars }}</span> <span class="muted small">{{ average|floatformat:1 }} · {{ count }} {{ count|bg_plural:"отзив,отзива" }}</span></span>{% else %}<span class="muted small">Още без оценка</span>{% endif %}

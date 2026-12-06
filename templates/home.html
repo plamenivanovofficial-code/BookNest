@@ -1,20 +1,77 @@
-{% extends "base.html" %}{% block title %}BookNest · Начало{% endblock %}
+{% extends "base.html" %}{% load booknest_tags %}
+{% block title %}BookNest · Сподели следващата си книга{% endblock %}
+{% block body_class %}page-home{% endblock %}
 {% block content %}
 <section class="hero">
-  <div>
-    <p class="eyebrow">ТВОЯТА СЛЕДВАЩА ИСТОРИЯ ЗАПОЧВА ТУК</p>
+  <div class="hero-copy">
+    <span class="pill">Общност за споделяне на книги</span>
     <h1>Книгите са по-хубави, когато <em>се споделят.</em></h1>
-    <p class="lead">Откривай заглавия, заемай книги от читатели в твоя град и обсъждай прочетеното в читателски клубове.</p>
-    <div class="actions">
-      <a class="btn" href="{% url 'catalog:book_list' %}">Разгледай книгите</a>
-      {% if user.is_authenticated %}<a class="btn btn-ghost" href="{% url 'lending:listing_create' %}">Предложи книга за заемане</a>{% else %}<a class="btn btn-ghost" href="{% url 'accounts:register' %}">Присъедини се</a>{% endif %}
+    <p class="lead">Подреди личния си рафт, заеми книга от читател в твоя град и обсъди прочетеното в читателски клуб.</p>
+    <form class="hero-search" action="{% url 'catalog:book_list' %}" method="get" role="search">
+      <input type="search" name="q" placeholder="Търси заглавие, автор или ISBN…" aria-label="Търсене в каталога">
+      <button class="btn" type="submit">Търси</button>
+    </form>
+    <div class="hero-stats">
+      <div><strong>{{ stats.books }}</strong><span>{{ stats.books|bg_plural:"книга,книги" }} в каталога</span></div>
+      <div><strong>{{ stats.listings }}</strong><span>свободни за заемане</span></div>
+      <div><strong>{{ stats.clubs }}</strong><span>{{ stats.clubs|bg_plural:"клуб,клуба" }}</span></div>
     </div>
   </div>
-  <div class="hero-art" aria-hidden="true"><div class="book book-one"></div><div class="book book-two"></div><div class="book book-three"></div><span class="art-caption">READ · SHARE · DISCOVER</span></div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="shelf">
+      <span class="spine s1"></span><span class="spine s2"></span><span class="spine s3"></span><span class="spine s4"></span><span class="spine s5"></span><span class="spine s6"></span>
+    </div>
+    <div class="floating-card fc-1"><span class="stars">★★★★★</span><small>„Не можах да я оставя.“</small></div>
+    <div class="floating-card fc-2"><strong>Заемане одобрено</strong><small>Върни до 24.12</small></div>
+  </div>
 </section>
+
+{% if genres %}
+<section class="chip-row" aria-label="Популярни жанрове">
+  {% for g in genres %}<a class="chip" href="{% url 'catalog:book_list' %}?genre={{ g.slug }}">{{ g.name }} <span>{{ g.total }}</span></a>{% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <div class="section-head"><h2>Наскоро добавени</h2><a class="text-link" href="{% url 'catalog:book_list' %}?sort=-created_at">Виж всички →</a></div>
+  <div class="book-grid">
+    {% for book in latest_books %}{% include "partials/book_card.html" %}
+    {% empty %}{% url 'catalog:book_create' as add_url %}{% include "partials/empty.html" with title="Каталогът още е празен." text="Бъди първият, който ще добави книга." link=add_url link_text="Добави книга" %}{% endfor %}
+  </div>
+</section>
+
+<section class="two-col">
+  <div>
+    <div class="section-head"><h2>Най-високо оценени</h2><a class="text-link" href="{% url 'catalog:top_rated' %}">Класация →</a></div>
+    <ol class="rank-list">
+      {% for book in top_books %}<li><a href="{{ book.get_absolute_url }}"><strong>{{ book.title }}</strong><span class="muted small">{{ book.authors_display }}</span></a><span class="stars">{{ book.average_rating|stars }}</span></li>
+      {% empty %}<li class="muted">Още няма оценени книги.</li>{% endfor %}
+    </ol>
+  </div>
+  <div>
+    <div class="section-head"><h2>Свободни за заемане</h2><a class="text-link" href="{% url 'lending:listing_list' %}">Всички обяви →</a></div>
+    <ul class="card-list">{% for listing in fresh_listings %}{% include "partials/listing_row.html" %}{% empty %}<li class="muted">В момента няма свободни обяви.</li>{% endfor %}</ul>
+  </div>
+</section>
+
 <section class="feature-grid">
-  <a class="feature" href="{% url 'catalog:book_list' %}"><span class="feature-num">01</span><h3>Каталог</h3><p class="muted">Търси по заглавие, автор или ISBN и филтрирай по жанр.</p></a>
-  <a class="feature" href="{% url 'lending:listing_list' %}"><span class="feature-num">02</span><h3>Заемане</h3><p class="muted">Виж кой предлага книги в твоя град и изпрати заявка.</p></a>
-  <a class="feature" href="{% url 'community:club_list' %}"><span class="feature-num">03</span><h3>Клубове</h3><p class="muted">Присъедини се към читателски клуб и започни дискусия.</p></a>
+  <a class="feature" href="{% if user.is_authenticated %}{% url 'catalog:my_shelf' %}{% else %}{% url 'accounts:register' %}{% endif %}"><span class="feature-icon">📚</span><h3>Личен рафт</h3><p class="muted">Следи какво четеш, какво искаш да прочетеш и целта си за годината.</p></a>
+  <a class="feature" href="{% url 'lending:listing_list' %}"><span class="feature-icon">🤝</span><h3>Заемане</h3><p class="muted">Предложи книгите си на читатели от твоя град и получавай напомняния за сроковете.</p></a>
+  <a class="feature" href="{% url 'community:club_list' %}"><span class="feature-icon">💬</span><h3>Клубове</h3><p class="muted">Избери книга на месеца, започни тема и обсъждай с хора със същия вкус.</p></a>
 </section>
+
+{% if popular_clubs %}
+<section>
+  <div class="section-head"><h2>Активни клубове</h2><a class="text-link" href="{% url 'community:club_list' %}">Всички клубове →</a></div>
+  <div class="card-grid">{% for club in popular_clubs %}{% include "partials/club_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if not user.is_authenticated %}
+<section class="cta">
+  <h2>Имаш книги, които събират прах?</h2>
+  <p>Създай безплатен профил и ги дай на някой, който ще ги прочете.</p>
+  <a class="btn btn-light" href="{% url 'accounts:register' %}">Създай профил</a>
+</section>
+{% endif %}
 {% endblock %}
