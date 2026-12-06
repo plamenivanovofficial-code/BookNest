@@ -1,0 +1,41 @@
+# Render Blueprint: web service (gunicorn + Celery worker/beat) and a Redis-compatible Key Value store.
+# The PostgreSQL database is hosted on Neon; paste its URL into DATABASE_URL in the Render dashboard.
+services:
+  - type: web
+    name: booknest
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: bash build.sh
+    startCommand: bash start.sh
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        sync: false
+      - key: SERVE_MEDIA
+        value: "True"
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: booknest-redis
+          property: connectionString
+
+  - type: keyvalue
+    name: booknest-redis
+    plan: free
+    region: frankfurt
+    ipAllowList: []
