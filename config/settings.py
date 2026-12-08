@@ -5,6 +5,7 @@ All secrets and environment-specific values are read from environment
 variables (or a local .env file). See .env.example.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,14 +13,23 @@ import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+environ.Env.read_env(BASE_DIR / '.env')
+
+# Render sets RENDER=true by itself. Anywhere else we assume a laptop,
+# so a fresh clone runs with zero setup and production stays locked down.
+ON_RENDER = 'RENDER' in os.environ
+
 env = environ.Env(
-    DEBUG=(bool, False),
+    DEBUG=(bool, not ON_RENDER),
     ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
     CSRF_TRUSTED_ORIGINS=(list, []),
 )
-environ.Env.read_env(BASE_DIR / '.env')
 
-SECRET_KEY = env('SECRET_KEY')
+if ON_RENDER:
+    SECRET_KEY = env('SECRET_KEY')  # no key in production? Then no party. Crash loudly.
+else:
+    # Local fallback only. Never used on the live site, so relax.
+    SECRET_KEY = env('SECRET_KEY', default='django-insecure-local-dev-key-do-not-use-in-production')
 DEBUG = env('DEBUG')
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')

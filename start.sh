@@ -11,7 +11,8 @@ if [ -n "$DJANGO_SUPERUSER_USERNAME" ]; then
 fi
 
 if [ -n "$REDIS_URL" ]; then
-  celery -A config worker --beat --loglevel=info --concurrency=1 &
+  # The --without-* flags cut chatter with Redis, so the free Upstash quota does not cry.
+  celery -A config worker --beat --loglevel=info --concurrency=1 --without-gossip --without-mingle --without-heartbeat &
 fi
 
 exec gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60

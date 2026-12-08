@@ -72,7 +72,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env               # Windows: copy .env.example .env
-# edit .env: set SECRET_KEY and DATABASE_URL
+# optional: edit .env to set your own SECRET_KEY and a PostgreSQL DATABASE_URL
 python manage.py migrate           # also creates the Readers and Librarians groups
 python manage.py seed_demo         # optional demo data
 python manage.py createsuperuser   # optional
@@ -85,9 +85,9 @@ Open http://localhost:8000.
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `SECRET_KEY` | yes | Django secret key |
-| `DEBUG` | no | `True` locally, `False` in production (default `False`) |
-| `DATABASE_URL` | recommended | e.g. `postgresql://user:pass@localhost:5432/booknest`. If missing, `db.sqlite3` is used |
+| `SECRET_KEY` | yes in production | Django secret key. Locally it falls back to a dev-only key, so the project starts without a `.env` |
+| `DEBUG` | no | Defaults to `True` locally and `False` on Render |
+| `DATABASE_URL` | no locally, yes in production | e.g. `postgresql://user:pass@localhost:5432/booknest`. If missing, `db.sqlite3` is used. The live site runs on PostgreSQL (Neon) |
 | `ALLOWED_HOSTS` | no | Comma-separated hosts (default `localhost,127.0.0.1`). On Render the host is added automatically |
 | `CSRF_TRUSTED_ORIGINS` | no | Comma-separated origins. On Render added automatically |
 | `REDIS_URL` | no | Celery broker. Without it tasks run immediately in-process (handy for development) |
